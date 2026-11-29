@@ -1,15 +1,15 @@
+fastfetch
 # ---- environment -----------------------------------------------
 export EDITOR=nvim
 export VISUAL=nvim
 export PAGER=less
-command -v bat >/dev/null && export MANPAGER="sh -c 'col -bx | bat -l man -p'"   # colourful man pages
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 export CXXFLAGS="-std=c++23 -Wall -Wextra -g"   # picked up by make's built-in C++ rule
 # fzf (and fzf-tab) use only the terminal's 16 colours, so they follow the kitty theme
 export FZF_DEFAULT_OPTS="--color=fg:-1,bg:-1,hl:-1:bold,fg+:15:bold,bg+:8,hl+:15:bold,gutter:-1,pointer:8,marker:2,prompt:-1,info:8,border:8,spinner:8,header:8,separator:8,scrollbar:8 --pointer=' ' --marker='+'"
 
 # ---- history ---------------------------------------------------
-HISTFILE=~/.zsh_history
+HISTFILE="$ZDOTDIR/history"
 HISTSIZE=100000
 SAVEHIST=100000
 setopt HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE SHARE_HISTORY
@@ -31,19 +31,34 @@ if command -v eza >/dev/null; then
   alias la='eza -la --icons --git --group-directories-first'
   alias tree='eza --tree --icons'
 fi
-command -v bat >/dev/null && alias cat='bat --paging=never'
-alias grep='rg'
+command -v rg >/dev/null && alias grep='rg'
 
-# Package
-alias update='paru -Syu'
-alias p='paru'
-alias rns='sudo pacman -Rns'
+# Package (portage)
+alias update='doas emaint sync -a && doas emerge -avuDN @world'   # sync + full upgrade
+alias ins='doas emerge -av'                                        # install
+alias un='doas emerge -avc'                                        # remove, unless something needs it
+alias clean='doas emerge -av --depclean && doas eclean-dist -d'      # remove orphans and old downloads
+alias s='emerge -s'                                                # search by name
+alias news='eselect news read'
+alias cfg='doas dispatch-conf'                                     # merge config updates after upgrades
+pkgs() (                                                           # browse all packages in fzf, prints category/name
+  cd /var/db/repos || return
+  command ls -d */*-*/* */virtual/* | command grep -v '/metadata$' |
+    fzf --preview 'ls {}/*.ebuild | sed "s|.*/||;s|\.ebuild$||"; echo; grep -hm1 -e DESCRIPTION= -e HOMEPAGE= -e IUSE= {}/*.ebuild | sort -u' |
+    cut -d/ -f2-
+)
 
 # System
 alias dots='z ~/.config'
 alias ff='fastfetch'
-alias dwmake='make -C ~/src/dwm && sudo make -C ~/src/dwm install'
-alias y="yazi"
+alias make-dwm='make -C ~/src/dwm && doas make -C ~/src/dwm install'
+dmenu-add() {                                                      # dmenu-add <name> [command], adds an app to dmenu_apps
+  [ -n "$1" ] || { echo 'usage: dmenu-add name [command]'; return 1; }
+  command grep -q "^$1\( \|$\)" ~/.config/dmenu/apps && { echo "$1: already listed"; return 1; }
+  command -v "${2:-$1}" >/dev/null || { echo "${2:-$1}: not found"; return 1; }
+  echo "$*" >> ~/.config/dmenu/apps
+}
+
 
 # ---- tools -----------------------------------------------------
 command -v zoxide   >/dev/null && eval "$(zoxide init zsh)"         # z <dir> jumps, zi picks interactively
@@ -52,9 +67,12 @@ command -v direnv   >/dev/null && eval "$(direnv hook zsh)"
 
 # ---- prompt ----------------------------------------------------
 setopt prompt_subst
-PROMPT='%B[%n@%m]${${PWD:#$HOME}:+ [${${PWD:t}:-/}]}%b '                                      # [user@host] [folder], folder hidden in ~
+PROMPT='%B%n${${(M)PWD:#$HOME}:+:}${${PWD:#$HOME}:+, at ${${(%):-%~}#\~}:}%b '              # "user:" in ~, "user, at /src/dwm:" elsewhere (path relative to ~)
 
 # ---- plugins ---------------------------------------------------
-source /usr/share/zsh/plugins/fzf-tab/fzf-tab.plugin.zsh                     # Tab opens fzf
+[ -f /usr/share/zsh/site-functions/fzf-tab.zsh ] && source /usr/share/zsh/site-functions/fzf-tab.zsh                         # Tab opens fzf
 zstyle ':fzf-tab:*' use-fzf-default-opts yes                                  # use FZF_DEFAULT_OPTS colours
-source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh    # → accepts suggestion
+[ -f /usr/share/zsh/site-functions/zsh-autosuggestions.zsh ] && source /usr/share/zsh/site-functions/zsh-autosuggestions.zsh   # → accepts suggestion
+
+# machine-only settings, not in git
+[ -r "$ZDOTDIR/local.zsh" ] && . "$ZDOTDIR/local.zsh"
