@@ -25,6 +25,11 @@ zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'   # case-insensitive
 
 # ---- aliases ---------------------------------------------------
 alias v='nvim'
+alias y='nnn'
+alias shut='doas poweroff'
+alias sex='startx'
+
+
 if command -v eza >/dev/null; then
   alias ls='eza --icons --group-directories-first'
   alias ll='eza -l --icons --git --group-directories-first'
