@@ -1,9 +1,9 @@
-fastfetch
 # ---- environment -----------------------------------------------
 export EDITOR=nvim
 export VISUAL=nvim
 export PAGER=less
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+pfetch
 export CXXFLAGS="-std=c++23 -Wall -Wextra -g"   # picked up by make's built-in C++ rule
 # fzf (and fzf-tab) use only the terminal's 16 colours, so they follow the kitty theme
 export FZF_DEFAULT_OPTS="--color=fg:-1,bg:-1,hl:-1:bold,fg+:15:bold,bg+:8,hl+:15:bold,gutter:-1,pointer:8,marker:2,prompt:-1,info:8,border:8,spinner:8,header:8,separator:8,scrollbar:8 --pointer=' ' --marker='+'"
@@ -50,7 +50,7 @@ pkgs() (                                                           # browse all 
 
 # System
 alias dots='z ~/.config'
-alias ff='fastfetch'
+alias ff='pfetch'
 alias make-dwm='make -C ~/src/dwm && doas make -C ~/src/dwm install'
 dmenu-add() {                                                      # dmenu-add <name> [command], adds an app to dmenu_apps
   [ -n "$1" ] || { echo 'usage: dmenu-add name [command]'; return 1; }
