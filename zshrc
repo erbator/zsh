@@ -57,6 +57,8 @@ pkgs() (                                                           # browse all 
 alias dots='z ~/.config'
 alias ff='pfetch'
 alias make-dwm='make -C ~/src/dwm && doas make -C ~/src/dwm install'
+alias make-st='make -C ~/src/st && doas make -C ~/src/st install'
+alias make-dmenu='make -C ~/src/dmenu && doas make -C ~/src/dmenu install'
 dmenu-add() {                                                      # dmenu-add <name> [command], adds an app to dmenu_apps
   [ -n "$1" ] || { echo 'usage: dmenu-add name [command]'; return 1; }
   command grep -q "^$1\( \|$\)" ~/.config/dmenu/apps && { echo "$1: already listed"; return 1; }
