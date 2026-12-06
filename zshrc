@@ -77,9 +77,12 @@ setopt prompt_subst
 PROMPT='%B%n${${(M)PWD:#$HOME}:+:}${${PWD:#$HOME}:+, at ${${(%):-%~}#\~}:}%b '              # "user:" in ~, "user, at /src/dwm:" elsewhere (path relative to ~)
 
 # ---- plugins ---------------------------------------------------
-[ -f /usr/share/zsh/site-functions/fzf-tab.zsh ] && source /usr/share/zsh/site-functions/fzf-tab.zsh                         # Tab opens fzf
+# packaged path (Arch) first, else a git clone in ~/.local/share/zsh
+plugin() { for f in /usr/share/zsh/site-functions/$1.zsh ~/.local/share/zsh/$1/$1.zsh; do [ -f $f ] && { source $f; return; }; done; }
+plugin fzf-tab                                                                # Tab opens fzf
 zstyle ':fzf-tab:*' use-fzf-default-opts yes                                  # use FZF_DEFAULT_OPTS colours
-[ -f /usr/share/zsh/site-functions/zsh-autosuggestions.zsh ] && source /usr/share/zsh/site-functions/zsh-autosuggestions.zsh   # → accepts suggestion
+plugin zsh-autosuggestions                                                    # → accepts suggestion
+unfunction plugin
 
 # machine-only settings, not in git
 [ -r "$ZDOTDIR/local.zsh" ] && . "$ZDOTDIR/local.zsh"
