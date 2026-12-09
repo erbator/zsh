@@ -2,6 +2,7 @@
 export EDITOR=nvim
 export VISUAL=nvim
 export PAGER=less
+export NNN_OPTS=e   # nnn opens text files in $VISUAL
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 pfetch
 export CXXFLAGS="-std=c++23 -Wall -Wextra -g"   # picked up by make's built-in C++ rule
